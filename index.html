@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labirinto Extremo Educativo</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --panel-color: #161b22;
+            --accent-color: #ff4a4a;
+            --text-color: #c9d1d9;
+            --wall-color: #30363d;
+            --path-color: #0d1117;
+            --edu-color: #58a6ff;
+            --success-color: #2ea043;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            margin-bottom: 2px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255, 74, 74, 0.3);
+            font-size: 1.8rem;
+            text-align: center;
+        }
+
+        .subtitle {
+            margin-top: 0;
+            color: #8b949e;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .main-layout {
+            display: flex;
+            flex-direction: row;
+            gap: 20px;
+            max-width: 1100px;
+            width: 100%;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        @media (max-width: 900px) {
+            .main-layout {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        /* Contentores Principais */
+        .game-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: var(--panel-color);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #30363d;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .edu-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .panel-box {
+            background-color: var(--panel-color);
+            border: 1px solid #30363d;
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        canvas {
+            background-color: var(--path-color);
+            border: 4px solid var(--accent-color);
+            border-radius: 4px;
+            image-rendering: pixelated;
+            max-width: 100%;
+        }
+
+        /* Estilos de Aprendizagem: Matemática */
+        .level-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            justify-content: center;
+        }
+
+        .lvl-btn {
+            background-color: #21262d;
+            border: 1px solid #30363d;
+            color: var(--text-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .lvl-btn.active {
+            background-color: var(--edu-color);
+            color: #000;
+            border-color: var(--edu-color);
+        }
+
+        .math-box {
+            text-align: center;
+            background: #0d1117;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+        }
+
+        #math-question {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #ff9f43;
+            margin: 5px 0;
+        }
+
+        .math-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .math-opt-btn {
+            background-color: #21262d;
+            border: 1px solid #30363d;
+            color: white;
+            padding: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .math-opt-btn:active {
+            background-color: var(--success-color);
+        }
+
+        /* Estilos de Aprendizagem: Abecedário */
+        .abc-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 450px) {
+            .abc-grid { grid-template-columns: repeat(6, 1fr); }
+        }
+
+        .abc-btn {
+            background-color: #21262d;
+            border: 1px solid #30363d;
+            color: white;
+            font-weight: bold;
+            padding: 8px 0;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .abc-btn:active {
+            background-color: var(--edu-color);
+            color: black;
+        }
+
+        .abc-display {
+            background-color: #0d1117;
+            border: 1px dashed var(--edu-color);
+            padding: 10px;
+            border-radius: 8px;
+            min-height: 85px;
+        }
+
+        .abc-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--edu-color);
+            margin: 0 0 5px 0;
+        }
+
+        .abc-examples {
+            font-size: 0.9rem;
+            margin: 0;
+            color: #8b949e;
+            line-height: 1.4;
+        }
+
+        /* Controles Mobile */
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(3, 55px);
+            grid-template-rows: repeat(2, 55px);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn-dir {
+            background-color: #21262d;
+            border: 1px solid #30363d;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-dir:active { background-color: var(--accent-color); }
+        .up { grid-column: 2; }
+        .left { grid-column: 1; grid-row: 2; }
+        .down { grid-column: 2; grid-row: 2; }
+        .right { grid-column: 3; grid-row: 2; }
+
+        /* Secção de Doação */
+        .donation-section {
+            margin-top: 25px;
+            text-align: center;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .btn-donate {
+            background: linear-gradient(135deg, #238636 0%, #2ea043 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(46, 160, 67, 0.4);
+            transition: transform 0.2s, filter 0.2s;
+            width: 100%;
+        }
+
+        .btn-donate:hover { filter: brightness(1.1); transform: translateY(-1px); }
+        .btn-donate:active { transform: translateY(1px); }
+
+        .iban-box {
+            display: none;
+            margin-top: 12px;
+            background-color: #1f242c;
+            border: 1px dashed #2ea043;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 1.05rem;
+            color: #58a6ff;
+            word-break: break-all;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .status-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #8b949e;
+            margin-bottom: 8px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Labirinto Extremo Educativo</h1>
+    <p class="subtitle">Bater nas paredes reinicia o mapa! Usa o Abecedário e a Matemática para iluminar e guiar o teu caminho.</p>
+
+    <div class="main-layout">
+        
+        <!-- COLUNA DO JOGO (ESQUERDA) -->
+        <div class="game-column">
+            <div class="status-bar">
+                <span>Nível de Visão: <strong id="vision-status" style="color: #ff9f43;">Normal (3)</strong></span>
+                <span>Objetivo: Chegar ao quadrado <strong style="color: #2ea043;">Verde</strong></span>
+            </div>
+            
+            <canvas id="mazeCanvas" width="375" height="375"></canvas>
+            
+            <div class="controls">
+                <button class="btn-dir up" onclick="movePlayer(0, -1)">▲</button>
+                <button class="btn-dir left" onclick="movePlayer(-1, 0)">◀</button>
+                <button class="btn-dir down" onclick="movePlayer(0, 1)">▼</button>
+                <button class="btn-dir right" onclick="movePlayer(1, 0)">▶</button>
+            </div>
+        </div>
+
+        <!-- COLUNA DA APRENDIZAGEM (DIREITA) -->
+        <div class="edu-column">
+            
+            <!-- PAINEL 1: NÍVEIS DE MATEMÁTICA -->
+            <div class="panel-box">
+                <h3 style="margin-top:0; color: #ff9f43; font-size: 1.05rem; text-align:center;">🔢 DESAFIO DA MATEMÁTICA</h3>
+                <div class="level-selector">
+                    <button class="lvl-btn active" id="lvl1" onclick="changeMathLevel(1)">Lvl 1 (Soma)</button>
+                    <button class="lvl-btn" id="lvl2" onclick="changeMathLevel(2)">Lvl 2 (Subtração)</button>
+                    <button class="lvl-btn" id="lvl3" onclick="changeMathLevel(3)">Lvl 3 (Misto)</button>
+                    <button class="lvl-btn" id="lvl4" onclick="changeMathLevel(4)">Lvl 4 (Tabuada)</button>
+                </div>
+                <div class="math-box">
+                    <p style="margin:0; color:#8b949e; font-size:0.8rem;">Resolve para aumentar o teu raio de visão temporariamente!</p>
+                    <div id="math-question">2 + 3 = ?</div>
+                    <div class="math-options" id="math-options-grid"></div>
+                </div>
+            </div>
+
+            <!-- PAINEL 2: ABECEDÁRIO COM EXEMPLOS MÚLTIPLOS -->
+            <div class="panel-box">
+                <h3 style="margin-top:0; color: var(--edu-color); font-size: 1.05rem; text-align:center;">🔤 EXPLORADOR DO ABECEDÁRIO</h3>
+                <p style="margin:0 0 10px 0; color:#8b949e; font-size:0.8rem; text-align:center;">Clica na letra para ouvir e limpar o nevoeiro à tua volta!</p>
+                <div class="abc-grid" id="abc-buttons-container"></div>
+                <div class="abc-display">
+                    <p class="abc-title" id="display-letra">Letra A</p>
+                    <p class="abc-examples" id="display-exemplos">Abelha 🐝 • Avião ✈️ • Ananás 🍍</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ÁREA DE APOIO / DONATIVO -->
+    <div class="donation-section">
+        <button class="btn-donate" onclick="toggleIban()">APOIA OS NOSSOS PROJETOS</button>
+        <div id="ibanDisplay" class="iban-box">
+            Apoia nossos projetos enviando donativos para este Iban:<br>
+            <strong style="color: #fff; font-size: 1.15rem; display:block; margin: 8px 0;">0044 0000 73186384101 27</strong>
+            <span style="color: #6e7681; font-size: 0.85rem;">OBRIGADO NÓS AGRADECEMOS.</span>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('mazeCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Configuração do Labirinto (Dificuldade Extrema)
+        const cols = 25;
+        const rows = 25;
+        const cellSize = canvas.width / cols;
+
+        let grid = [];
+        let player = { x: 0, y: 0 };
+        let goal = { x: cols - 1, y: rows - 1 };
+        
+        let baseVisionRadius = 3; 
+        let currentVisionRadius = 3;
+        let mathLevel = 1;
+        let correctMathAnswer = 0;
+
+        // Dicionário do Abecedário Avançado (3 exemplos ricos por letra)
+        const dicionarioAbc = {
+            'A': ['Abelha 🐝', 'Avião ✈️', 'Ananás 🍍'],
+            'B': ['Bola ⚽', 'Boneca 🪆', 'Baleia 🐋'],
+            'C': ['Carro 🚗', 'Casa 🏠', 'Coelho 🐇'],
+            'D': ['Dado 🎲', 'Dente 🦷', 'Dinossauro 🦕'],
+            'E': ['Elefante 🐘', 'Escola 🏫', 'Estrela ⭐'],
+            'F': ['Foca 🦭', 'Fogo 🔥', 'Faca 🔪'],
+            'G': ['Gato 🐱', 'Girafa 🦒', 'Galinha 🐔'],
+            'H': ['Hipopótamo 🦛', 'Helicóptero 🚁', 'Harpa 🪕'],
+            'I': ['Igreja ⛪', 'Íman 🧲', 'Índio 🧑‍🌾'],
+            'J': ['Jacaré 🐊', 'Janela 🪟', 'Jarro 🏺'],
+            'K': ['Kiwi 🥝', 'Kart 🏎️', 'Kung-fu 🥋'],
+            'L': ['Leão 🦁', 'Livro 📚', 'Lua 🌙'],
+            'M': ['Macaco 🐵', 'Mesa 🪑', 'Maçã 🍎'],
+            'N': ['Navio 🚢', 'Nuvem ☁️', 'Ninho 🪹'],
+            'O': ['Ovo 🥚', 'Olho 👁️', 'Ovelha 🐑'],
+            'P': ['Pato 🦆', 'Peixe 🐟', 'Panda 🐼'],
+            'Q': ['Queijo 🧀', 'Quadro 🖼️', 'Quati 🦝'],
+            'R': ['Rato 🐭', 'Rua 🛣️', 'Relógio ⌚'],
+            'S': ['Sapo 🐸', 'Sol ☀️', 'Sino 🔔'],
+            'T': ['Tartaruga 🐢', 'Comboio 🚂', 'Telemóvel 📱'],
+            'U': ['Uva 🍇', 'Urso 🐻', 'Unicórnio 🦄'],
+            'V': ['Vaca 🐮', 'Vento 💨', 'Vaso 🪴'],
+            'W': ['Waterpolo 🤽', 'Wi-fi 📶', 'Waffle 🧇'],
+            'X': ['Xícara ☕', 'Xilofone 🪗', 'Xadrez ♟️'],
+            'Y': ['Yoga 🧘', 'Yeti 🧌', 'Youtube 📺'],
+            'Z': ['Zebra 🦓', 'Zoológico 🫎', 'Ziper 🤐']
+        };
+
+        class Cell {
+            constructor(r, c) {
+                this.r = r;
+                this.c = c;
+                this.walls = [true, true, true, true]; // Cima, Direita, Baixo, Esquerda
+                this.visited = false;
+            }
+        }
+
+        // Sintetizador de voz para acessibilidade pedagógica
+        function falar(texto) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const fala = new SpeechSynthesisUtterance(texto);
+                fala.lang = 'pt-PT';
+                fala.rate = 0.9;
+                window.speechSynthesis.speak(fala);
+            }
+        }
+
+        // Inicializar labirinto (Backtracking DFS)
+        function setupMaze() {
+            grid = [];
+            for (let r = 0; r < rows; r++) {
+                grid[r] = [];
+                for (let c = 0; c < cols; c++) {
+                    grid[r][c] = new Cell(r, c);
+                }
+            }
+
+            let current = grid[0][0];
+            current.visited = true;
+            let stack = [];
+
+            while (true) {
+                let neighbors = getUnvisitedNeighbors(current);
+                if (neighbors.length > 0) {
+                    let next = neighbors[Math.floor(Math.random() * neighbors.length)];
+                    next.visited = true;
+                    stack.push(current);
+                    removeWalls(current, next);
+                    current = next;
+                } else if (stack.length > 0) {
+                    current = stack.pop();
+                } else {
+                    break;
+                }
+            }
+
+            player.x = 0;
+            player.y = 0;
+            currentVisionRadius = baseVisionRadius;
+            updateVisionStatus();
+            draw();
+        }
+
+        function getUnvisitedNeighbors(cell) {
+            let neighbors = [];
+            let r = cell.r; let c = cell.c;
+            if (r > 0 && !grid[r - 1][c].visited) neighbors.push(grid[r - 1][c]);
+            if (c < cols - 1 && !grid[r][c + 1].visited) neighbors.push(grid[r][c + 1]);
+            if (r < rows - 1 && !grid[r + 1][c].visited) neighbors.push(grid[r + 1][c]);
+            if (c > 0 && !grid[r][c - 1].visited) neighbors.push(grid[r][c - 1]);
+            return neighbors;
+        }
+
+        function removeWalls(a, b) {
+            let x = a.c - b.c;
+            if (x === 1) { a.walls[3] = false; b.walls[1] = false; }
+            else if (x === -1) { a.walls[1] = false; b.walls[3] = false; }
+            let y = a.r - b.r;
+            if (y === 1) { a.walls[0] = false; b.walls[2] = false; }
+            else if (y === -1) { a.walls[2] = false; b.walls[0] = false; }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    let distance = Math.sqrt(Math.pow(player.x - c, 2) + Math.pow(player.y - r, 2));
+                    
+                    if (distance > currentVisionRadius) {
+                        ctx.fillStyle = '#040608';
+                        ctx.fillRect(c * cellSize, r * cellSize, cellSize, cellSize);
+                        continue;
+                    }
+
+                    let cell = grid[r][c];
+                    let x = c * cellSize;
+                    let y = r * cellSize;
+
+                    ctx.fillStyle = '#0d1117';
+                    ctx.fillRect(x, y, cellSize, cellSize);
+
+                    ctx.strokeStyle = '#30363d';
+                    ctx.lineWidth = 2;
+                    if (cell.walls[0]) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + cellSize, y); ctx.stroke(); }
+                    if (cell.walls[1]) { ctx.beginPath(); ctx.moveTo(x + cellSize, y); ctx.lineTo(x + cellSize, y + cellSize); ctx.stroke(); }
+                    if (cell.walls[2]) { ctx.beginPath(); ctx.moveTo(x, y + cellSize); ctx.lineTo(x + cellSize, y + cellSize); ctx.stroke(); }
+                    if (cell.walls[3]) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + cellSize); ctx.stroke(); }
+                }
+            }
+
+            // Meta Final
+            ctx.fillStyle = '#2ea043';
+            ctx.fillRect(goal.x * cellSize + 2, goal.y * cellSize + 2, cellSize - 4, cellSize - 4);
+
+            // Jogador
+            ctx.fillStyle = '#ff4a4a';
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = '#ff4a4a';
+            ctx.fillRect(player.x * cellSize + 3, player.y * cellSize + 3, cellSize - 6, cellSize - 6);
+            ctx.shadowBlur = 0; 
+        }
+
+        function movePlayer(dx, dy) {
+            let currentCell = grid[player.y][player.x];
+            let hitWall = false;
+
+            if (dx === 1 && currentCell.walls[1]) hitWall = true;
+            if (dx === -1 && currentCell.walls[3]) hitWall = true;
+            if (dy === 1 && currentCell.walls[2]) hitWall = true;
+            if (dy === -1 && currentCell.walls[0]) hitWall = true;
+
+            if (hitWall) {
+                falar("Bateste na parede! Labirinto reiniciado.");
+                alert("Bateste na parede! O labirinto mudou de forma. Tenta novamente!");
+                setupMaze();
+                return;
+            }
+
+            let newX = player.x + dx;
+            let newY = player.y + dy;
+
+            if (newX >= 0 && newX < cols && newY >= 0 && newY < rows) {
+                player.x = newX;
+                player.y = newY;
+                
+                // Diminui o bónus de visão gradualmente a cada passo dado
+                if(currentVisionRadius > baseVisionRadius) {
+                    currentVisionRadius -= 0.15;
+                    updateVisionStatus();
+                }
+                
+                draw();
+
+                if (player.x === goal.x && player.y === goal.y) {
+                    setTimeout(() => {
+                        falar("Incrível! Conseguiste vencer!");
+                        alert("Incrível! Conseguiste vencer o Labirinto Extremo! 🎉");
+                        setupMaze();
+                    }, 100);
+                }
+            }
+        }
+
+        // SISTEMA DE APRENDIZAGEM: GERAR MATEMÁTICA POR NÍVEIS
+        function changeMathLevel(lvl) {
+            mathLevel = lvl;
+            document.querySelectorAll('.lvl-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('lvl' + lvl).classList.add('active');
+            generateMathQuestion();
+        }
+
+        function generateMathQuestion() {
+            let n1, n2, opText;
+            switch(mathLevel) {
+                case 1: // Soma simples
+                    n1 = Math.floor(Math.random() * 10) + 1;
+                    n2 = Math.floor(Math.random() * 10) + 1;
+                    correctMathAnswer = n1 + n2;
+                    opText = `${n1} + ${n2} = ?`;
+                    break;
+                case 2: // Subtração sem negativos
+                    n1 = Math.floor(Math.random() * 15) + 5;
+                    n2 = Math.floor(Math.random() * n1);
+                    correctMathAnswer = n1 - n2;
+                    opText = `${n1} - ${n2} = ?`;
+                    break;
+                case 3: // Misto expandido (Somas e subtrações maiores)
+                    if(Math.random() > 0.5) {
+                        n1 = Math.floor(Math.random() * 30) + 10;
+                        n2 = Math.floor(Math.random() * 20) + 5;
+                        correctMathAnswer = n1 + n2;
+                        opText = `${n1} + ${n2} = ?`;
+                    } else {
+                        n1 = Math.floor(Math.random() * 40) + 10;
+                        n2 = Math.floor(Math.random() * n1);
+                        correctMathAnswer = n1 - n2;
+                        opText = `${n1} - ${n2} = ?`;
+                    }
+                    break;
+                case 4: // Tabuadas (Multiplicação)
+                    n1 = Math.floor(Math.random() * 9) + 1;
+                    n2 = Math.floor(Math.random() * 10) + 1;
+                    correctMathAnswer = n1 * n2;
+                    opText = `${n1} × ${n2} = ?`;
+                    break;
+            }
+
+            document.getElementById('math-question').innerText = opText;
+
+            // Criar opções falsas aproximadas
+            let options = [correctMathAnswer];
+            while(options.length < 3) {
+                let diff = (Math.floor(Math.random() * 5) + 1) * (Math.random() > 0.5 ? 1 : -1);
+                let fake = correctMathAnswer + diff;
+                if(fake >= 0 && !options.includes(fake)) options.push(fake);
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            const gridContainer = document.getElementById('math-options-grid');
+            gridContainer.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'math-opt-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkMathAnswer(opt);
+                gridContainer.appendChild(btn);
+            });
+        }
+
+        function checkMathAnswer(chosen) {
+            if(chosen === correctMathAnswer) {
+                falar("Correto!");
+                // Recompensa: Expande consideravelmente o raio de visão temporário
+                currentVisionRadius = 8; 
+                updateVisionStatus();
+                draw();
+                generateMathQuestion();
+            } else {
+                falar("Tenta outra vez.");
+            }
+        }
+
+        // SISTEMA DE APRENDIZAGEM: ABECEDÁRIO MULTI-EXEMPLO
+        function initAbcSection() {
+            const container = document.getElementById('abc-buttons-container');
+            container.innerHTML = '';
+            Object.keys(dicionarioAbc).forEach(letra => {
+                const btn = document.createElement('button');
+                btn.className = 'abc-btn';
+                btn.innerText = letra;
+                btn.onclick = () => selectAbcLetter(letra);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectAbcLetter(letra) {
+            const exemplos = dicionarioAbc[letra];
+            document.getElementById('display-letra').innerText = `Letra ${letra}`;
+            // Une os múltiplos exemplos com pontos visuais
+            document.getElementById('display-exemplos').innerText = exemplos.join(' • ');
+            
+            // Leitura audível sequencial rica
+            falar(`${letra}. De: ${exemplos[0].split(' ')[0]}, ${exemplos[1].split(' ')[0]}, e ${exemplos[2].split(' ')[0]}`);
+
+            // Recompensa no mapa: Um pequeno bónus cumulativo ou pulso de radar
+            currentVisionRadius = Math.min(currentVisionRadius + 1.2, 7);
+            updateVisionStatus();
+            draw();
+        }
+
+        function updateVisionStatus() {
+            const status = document.getElementById('vision-status');
+            status.innerText = `${Math.round(currentVisionRadius)}`;
+            if(currentVisionRadius > baseVisionRadius) {
+                status.style.color = "#2ea043";
+            } else {
+                status.style.color = "#ff4a4a";
+            }
+        }
+
+        // Teclado PC Física
+        window.addEventListener('keydown', e => {
+            if (e.key === 'ArrowUp' || e.key === 'w') movePlayer(0, -1);
+            if (e.key === 'ArrowDown' || e.key === 's') movePlayer(0, 1);
+            if (e.key === 'ArrowLeft' || e.key === 'a') movePlayer(-1, 0);
+            if (e.key === 'ArrowRight' || e.key === 'd') movePlayer(1, 0);
+        });
+
+        function toggleIban() {
+            const display = document.getElementById('ibanDisplay');
+            display.style.display = (display.style.display === 'block') ? 'none' : 'block';
+            if(display.style.display === 'block') display.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Arranque Inicial
+        window.onload = () => {
+            setupMaze();
+            generateMathQuestion();
+            initAbcSection();
+        };
+    </script>
+</body>
+</html>
